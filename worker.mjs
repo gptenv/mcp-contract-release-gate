@@ -4,7 +4,7 @@ import { HTTPFacilitatorClient } from '@x402/core/server';
 import { ExactEvmScheme } from '@x402/evm/exact/server';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/server';
 import { compareMcpContracts, previewMcpContractComparison, CONTRACT_LIMITS } from './contract.mjs';
-import { probeAndCompareMcpServer } from './probe.mjs';
+import { probeAndCompareMcpServer, probeMcpServer } from './probe.mjs';
 import { createMcpServer } from './mcp-server.mjs';
 
 const app = new Hono();
@@ -29,7 +29,7 @@ async function paid(c, next) {
 function body(c) { return c.req.json(); }
 function err(c, error) { return c.json({ error: String(error?.message ?? error).slice(0, 500) }, 400); }
 
-app.get('/health', c => c.json({ ok: true, service: 'mcp-contract-release-gate', version: '0.1.0' }));
+app.get('/health', c => c.json({ ok: true, service: 'mcp-contract-release-gate', version: '0.1.1' }));
 app.all('/mcp', async c => {
   const server = createMcpServer();
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
@@ -51,27 +51,19 @@ app.post('/v1/release-gate-preview', async c => {
 app.post('/v1/probe-release-gate-preview', async c => {
   try {
     const input = await body(c);
-    const { candidate, comparison } = await probeAndCompareMcpServer(input);
-    if (candidate.tools.length > CONTRACT_LIMITS.freeMaxTools) return c.json({ error: `Free probe is limited to ${CONTRACT_LIMITS.freeMaxTools} tools.` }, 413);
-    if (!input.baseline) return c.json({ candidate, comparison });
-    return c.json({ candidate, comparison: previewMcpContractComparison({ baseline: input.baseline, candidate }) });
+    const candidate = await probeMcpServer(input.url, { maxTools: CONTRACT_LIMITS.freeMaxTools });
+    return c.json({ candidate, comparison: input.baseline ? previewMcpContractComparison({ baseline: input.baseline, candidate }) : null });
   } catch (error) { return err(c, error); }
 });
 
-app.post('/v1/release-gate', async (c, next) => {
-  if (c.req.header('payment-signature')) {
-    try { c.set('report', compareMcpContracts({ ...(await body(c)), includeSnapshots: true })); }
-    catch (error) { return err(c, error); }
-  }
-  return paid(c, next);
-}, c => c.json(c.get('report')));
+app.post('/v1/release-gate', (c, next) => paid(c, next), async c => {
+  try { return c.json(compareMcpContracts({ ...(await body(c)), includeSnapshots: true })); }
+  catch (error) { return err(c, error); }
+});
 
-app.post('/v1/probe-release-gate', async (c, next) => {
-  if (c.req.header('payment-signature')) {
-    try { c.set('report', await probeAndCompareMcpServer(await body(c))); }
-    catch (error) { return err(c, error); }
-  }
-  return paid(c, next);
-}, c => c.json(c.get('report')));
+app.post('/v1/probe-release-gate', (c, next) => paid(c, next), async c => {
+  try { return c.json(await probeAndCompareMcpServer(await body(c))); }
+  catch (error) { return err(c, error); }
+});
 
 export default app;

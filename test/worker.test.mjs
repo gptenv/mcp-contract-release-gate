@@ -29,3 +29,11 @@ test('MCP endpoint returns preview tools', async () => {
   assert.equal(response.status, 200);
   assert.ok(payload.result.tools.some(tool => tool.name === 'compare_mcp_contracts_preview'));
 });
+
+test('paid REST route returns a payment challenge before parsing the report body', async () => {
+  const response = await worker.request('/v1/release-gate', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: '{not-json',
+  }, env);
+  assert.equal(response.status, 402);
+  assert.ok(response.headers.has('payment-required'));
+});

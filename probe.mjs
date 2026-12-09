@@ -61,7 +61,7 @@ async function rpc(url, request, { protocol, sessionId } = {}) {
   return { result, sessionId: response.headers.get('mcp-session-id') ?? sessionId, httpStatus: response.status };
 }
 
-async function listAll(url, method, protocol, sessionId) {
+async function listAll(url, method, protocol, sessionId, itemLimit = 250) {
   const items = [];
   let cursor;
   const key = method === 'tools/list' ? 'tools' : method === 'resources/list' ? 'resources' : 'prompts';
@@ -76,7 +76,7 @@ async function listAll(url, method, protocol, sessionId) {
     items.push(...body[key]);
     cursor = body.nextCursor ?? body.next_cursor;
     if (!cursor) return { items, supported: true };
-    if (items.length > 250) throw new Error(`Remote MCP ${key} inventory exceeds the 250-item probe limit.`);
+    if (items.length > itemLimit) throw new Error(`Remote MCP ${key} inventory exceeds the ${itemLimit}-item probe limit.`);
   }
   throw new Error(`Remote MCP ${key} pagination exceeds ${MAX_PAGES} pages.`);
 }
@@ -125,7 +125,7 @@ async function legacyProbe(url) {
   return { protocol: body.protocolVersion, discovery: body, sessionId };
 }
 
-export async function probeMcpServer(value) {
+export async function probeMcpServer(value, { maxTools = 250 } = {}) {
   const url = assertPublicHttps(value);
   let handshake;
   let protocolFamily = 'modern';
@@ -139,7 +139,7 @@ export async function probeMcpServer(value) {
   const protocol = handshake.protocol;
   const sessionId = handshake.sessionId;
   const [tools, resources, prompts] = await Promise.all([
-    listAll(url, 'tools/list', protocol, sessionId),
+    listAll(url, 'tools/list', protocol, sessionId, Math.min(250, maxTools)),
     listAll(url, 'resources/list', protocol, sessionId),
     listAll(url, 'prompts/list', protocol, sessionId),
   ]);

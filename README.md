@@ -10,6 +10,8 @@ An MCP server contract diff and release gate for teams that need to know when a 
 - Produces JSON suitable for CI and release evidence.
 - Rejects redirects and common local/private/reserved URL forms. Requests are bounded and are not stored.
 
+Some Cloudflare `workers.dev` targets can return Cloudflare routing error 1042 when a Worker probes another Worker through its public hostname. For those targets, use an exported baseline or a custom-domain endpoint that accepts the request path.
+
 Schema rules are conservative. Composed schema edits and output schema changes require human review. This is a release aid, not a formal proof of behavioral compatibility.
 
 ## Free trial and paid route
