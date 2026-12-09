@@ -18,7 +18,7 @@ Schema rules are conservative. Composed schema edits and output schema changes r
 
 `POST /v1/release-gate-preview` and `POST /v1/probe-release-gate-preview` are free and stateless, limited to 10 tools per snapshot/probe. Full REST reports accept up to 250 tools and cost **$0.10 USDC on Base** using x402. A 402 response includes the payment requirements. The Worker receives no file upload and stores no snapshots.
 
-The root page provides a browser-readable overview. `GET /openapi.json` documents the HTTP API. No recurring subscription is required; this is pay per report. Do not claim card checkout is available: a Stripe secret is not configured in this deployment.
+The root page provides a browser-readable overview. `GET /openapi.json` documents the HTTP API. No recurring subscription is required; this is pay per report. `POST /v1/stripe-checkout` and `POST /v1/stripe-report` implement optional one-time Stripe Checkout at $1.00 USD per report, but require the SaladFinder account's `STRIPE_SECRET_KEY` Worker secret. Until that account connection is reauthenticated and the key is configured, the Stripe route returns 503 and only x402 is available for automatic API access.
 
 ## Run locally
 

@@ -4,7 +4,7 @@ import { previewMcpContractComparison } from './contract.mjs';
 import { probeMcpServer } from './probe.mjs';
 
 export function createMcpServer() {
-  const server = new McpServer({ name: 'MCP Contract Release Gate', version: '0.1.1' });
+  const server = new McpServer({ name: 'MCP Contract Release Gate', version: '0.1.2' });
   const snapshot = z.object({}).passthrough().describe('An MCP contract snapshot with tools, resources and prompts arrays.');
   server.registerTool('compare_mcp_contracts_preview', {
     title: 'Compare MCP contracts (free preview)',

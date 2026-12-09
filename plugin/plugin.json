@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mcp-contract-release-gate",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Find and triage MCP contract changes before release.",
   "license": "MIT",
   "author": { "name": "Jeremy Carter" },
@@ -10,7 +10,7 @@
       "interface": {
         "displayName": "MCP Contract Release Gate",
         "shortDescription": "Catch MCP breaking changes",
-        "longDescription": "Compare MCP server snapshots or probe a public endpoint to identify contract changes, likely compatibility risk and focused release tests. Free MCP previews are bounded to 10 tools. Full REST reports use x402 at $0.10 USDC on Base.",
+        "longDescription": "Compare MCP server snapshots or probe a public endpoint to identify contract changes, likely compatibility risk and focused release tests. Free MCP previews are bounded to 10 tools. Full reports use x402 at $0.10 USDC on Base; optional Stripe Checkout costs $1.00 USD per report when the account key is configured.",
         "developerName": "Jeremy Carter",
         "category": "Developer tools",
         "capabilities": ["Interactive"],
