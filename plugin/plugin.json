@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mcp-contract-release-gate",
+  "version": "0.1.0",
+  "description": "Find and triage MCP contract changes before release.",
+  "license": "MIT",
+  "author": { "name": "Jeremy Carter" },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "MCP Contract Release Gate",
+        "shortDescription": "Catch MCP breaking changes",
+        "longDescription": "Compare MCP server snapshots or probe a public endpoint to identify contract changes, likely compatibility risk and focused release tests. Free MCP previews are bounded to 10 tools. Full REST reports use x402 at $0.10 USDC on Base.",
+        "developerName": "Jeremy Carter",
+        "category": "Developer tools",
+        "capabilities": ["Interactive"],
+        "defaultPrompt": "Compare these MCP contract snapshots and explain which changes need release action."
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "mcp-contract-release-gate": {
+      "type": "streamable-http",
+      "url": "https://mcp-contract-release-gate.defcronyke.workers.dev/mcp",
+      "extensions": { "com.openai": { "auth": { "type": "none" } } }
+    }
+  }
+}

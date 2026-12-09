@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../worker.mjs';
+
+const env = { PAY_TO: '0x8CDcbCAC0453b1e94aFf0DDB552d409fea6b7F9F' };
+
+test('health and OpenAPI routes are available', async () => {
+  const health = await worker.request('/health', {}, env);
+  assert.equal(health.status, 200);
+  assert.equal((await health.json()).ok, true);
+  assert.equal((await worker.request('/openapi.json', {}, env)).status, 200);
+});
+
+test('free release preview returns a breaking classification', async () => {
+  const response = await worker.request('/v1/release-gate-preview', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ baseline: { tools: [{ name: 'go', inputSchema: { type: 'object' } }] }, candidate: { tools: [] } }),
+  }, env);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).status, 'breaking');
+});
+
+test('MCP endpoint returns preview tools', async () => {
+  const response = await worker.request('/mcp', {
+    method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-11-25', origin: 'https://client.example' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
+  }, env);
+  const payload = await response.json();
+  assert.equal(response.status, 200);
+  assert.ok(payload.result.tools.some(tool => tool.name === 'compare_mcp_contracts_preview'));
+});
